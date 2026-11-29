@@ -99,7 +99,7 @@ async function testCartDelivery() {
 
         console.log("SB-02 RESULT: FAIL");
         console.log(error.message);
-
+        process.exitCode = 1;
     } finally {
 
         await driver.quit();

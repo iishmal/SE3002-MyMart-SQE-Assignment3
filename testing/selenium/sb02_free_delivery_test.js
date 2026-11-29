@@ -116,7 +116,7 @@ async function testFreeDelivery() {
 
         console.log("SB-02 FREE DELIVERY RESULT: FAIL");
         console.log(error.message);
-
+        process.exitCode = 1;
     } finally {
 
         await driver.quit();

@@ -161,7 +161,7 @@ async function testMissingUPI() {
 
         console.log("EG-01 RESULT: FAIL");
         console.log(error.message);
-
+        process.exitCode = 1;
     } finally {
 
         await driver.quit();
