@@ -39,23 +39,14 @@ The 20-user configuration recorded a higher throughput and a lower average respo
 
 These results represent individual test runs on a locally deployed application and should not be treated as a definitive capacity limit.
 
-## Files
+## Included Files
 
-- MyMart_Performance_Test.jmx: JMeter test plan.
-- 5_Users_Results.csv: 5-user results.
-- 5_Users_summaryReport.csv: 5-user summary.
-- 20_Users_AggregateReport.csv: 20-user results.
-- 20_Users_summaryReport.csv: 20-user summary.
+- MyMart_Performance_Test_5_Users.jmx: JMeter test plan for 5 virtual users.
+- MyMart_Performance_Test_20_Users.jmx: JMeter test plan for 20 virtual users.
+- 5_Users_Results.csv: 5-user result data.
+- 5_Users_summaryReport.csv: 5-user summary report.
+- 20_Users_AggregateReport.csv: 20-user aggregate report.
+- 20_Users_summaryReport.csv: 20-user summary report.
+- README.md: This documentation.
 
-## JMeter Test Plans
-
-Two separate test plans are included:
-
-- MyMart_Performance_Test_5_Users.jmx
-- MyMart_Performance_Test_20_Users.jmx
-
-Both use the same endpoint, ramp-up period,
-loop count and HTTP response assertion.
-
-The View Results Tree listener is excluded
-from the final load-test plans.
+Both test plans use the same endpoint, ramp-up period, loop count and HTTP response assertion. The View Results Tree listener is excluded from the final load-test plans.
