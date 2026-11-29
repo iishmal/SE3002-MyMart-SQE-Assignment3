@@ -1,0 +1,318 @@
+{
+  "info": {
+    "name": "MyMart API Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "MyMart (Flask) API tests. Run in order against http://localhost:5000. Login uses a session cookie, so request 01 must run first."
+  },
+  "item": [
+    {
+      "name": "TC-API-01 Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Welcome message\", () => {",
+              "  pm.expect(pm.response.json().message).to.include(\"Welcome back\");",
+              "});",
+              "pm.test(\"User is a customer\", () => {",
+              "  pm.expect(pm.response.json().user.role).to.eql(\"customer\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:5000/api/auth/login",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"ananya.gupta1@example.com\",\n  \"password\": \"Customer@123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "TC-API-02 Get product 104",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Product name and stock\", () => {",
+              "  const p = pm.response.json().product;",
+              "  pm.expect(p.id).to.eql(104);",
+              "  pm.expect(p.name).to.eql(\"Dishwash Liquid\");",
+              "  pm.expect(p.stock).to.be.at.least(10);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/api/products/104",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "products",
+            "104"
+          ]
+        }
+      }
+    },
+    {
+      "name": "TC-API-03 Clear cart",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Cart is empty\", () => {",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.items_count).to.eql(0);",
+              "  pm.expect(r.subtotal).to.eql(0);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/api/cart",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "cart"
+          ]
+        }
+      }
+    },
+    {
+      "name": "TC-API-04 Add 11 items (negative)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Max quantity error message\", () => {",
+              "  pm.expect(pm.response.json().error).to.include(\"at most 10\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:5000/api/cart",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "cart"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"product_id\": 104, \"quantity\": 11 }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "TC-API-05 Add 10 items",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Message confirms add\", () => {",
+              "  pm.expect(pm.response.json().message).to.include(\"Dishwash Liquid added to cart\");",
+              "});",
+              "pm.test(\"Quantity is 10 and delivery is free\", () => {",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.items_count).to.eql(10);",
+              "  pm.expect(r.subtotal).to.eql(1472.5);",
+              "  pm.expect(r.delivery_fee).to.eql(0);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:5000/api/cart",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "cart"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"product_id\": 104, \"quantity\": 10 }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "TC-API-06 Update quantity to 3",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Quantity updated with delivery fee\", () => {",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.items[0].quantity).to.eql(3);",
+              "  pm.expect(r.subtotal).to.eql(441.75);",
+              "  pm.expect(r.delivery_fee).to.eql(40);",
+              "  pm.expect(r.total).to.eql(481.75);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:5000/api/cart/104",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "cart",
+            "104"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"quantity\": 3 }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "TC-API-07 Remove product 104",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Cart is empty again\", () => {",
+              "  pm.expect(pm.response.json().items_count).to.eql(0);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/api/cart/104",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "cart",
+            "104"
+          ]
+        }
+      }
+    }
+  ]
+}
